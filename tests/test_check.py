@@ -1066,8 +1066,9 @@ class CliTest(unittest.TestCase):
         self.assertIn("nobody", result.stderr)
 
 
-# A repository-relative path to a Markdown file, as instructions and the README
-# write it: at least one '/', no placeholder such as <role>, not part of a URL.
+# A repository-relative path to a Markdown file, as instructions, the README and
+# the pages in docs/ write it: at least one '/', no placeholder such as <role>,
+# not part of a URL.
 PATH_REF = re.compile(r"(?<![\w/.:<>-])((?:[\w.-]+/)+[\w.-]+\.md)\b")
 
 
