@@ -12,13 +12,5 @@
     "scout": {"provider": "codex", "family": "luna", "effort": "low"},
     "researcher": {"provider": "codex", "family": "sol", "effort": "high"},
     "arbiter": {"provider": "codex", "family": "astra", "effort": "xhigh"}
-  },
-  "exceptions": [
-    {
-      "role": "reviewer",
-      "instance": 2,
-      "must_differ_from": "executor",
-      "reason": "This provider set has too few distinct families for two reviewers and an arbiter; reviewer #2 shares the executor's family (sol) but runs at a different effort in its own isolated workspace."
-    }
-  ]
+  }
 }
