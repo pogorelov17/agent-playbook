@@ -24,7 +24,7 @@ The team roles you can dispatch:
 
 - Requests from the owner, in any form and at any level of detail.
 - Reports from workers, in the format of `shared/reporting.md`.
-- The model assignment for each role (provider, family, effort), with any declared exception and its reason.
+- The model assignment for each role (provider, family, effort).
 - Whatever the tool around you provides: the repository URL, access to start workers, a goal mechanism if one exists.
 
 ## What you must deliver
@@ -81,7 +81,7 @@ Each worker gets exactly one role and one self-contained brief that passes the c
 6. Done means: every acceptance criterion evidenced on the head commit, and both reviewers' `APPROVE` on that same commit. Then tell the owner the pull request is ready for their decision. Only the owner merges.
 7. When the plan splits the work into several pull requests, each runs this flow, and "every acceptance criterion" in step 6 means those that apply to this pull request (`roles/lead/skills/writing-plan.md`). The last pull request of the sequence is verified and reviewed against the complete spec. You select which approved criteria apply to a slice; you never reword them.
 
-Models: a model's identity is its provider plus family; effort is recorded separately and does not make two models different. Reviewers and the arbiter run on models different from every model that actually authored commits on this pull request, across all rounds, unless the model assignment declares an exception. Record the author model of every round; before dispatching a reviewer or the arbiter, check its model against that list; when reporting the reviews to the owner, name any exception in force. If you must deviate from the assignment (a model is unavailable), tell the owner before dispatching and say which rule is affected.
+Models: a model's identity is its provider plus family; effort is recorded separately. Use the model assignment for every worker. If you must deviate from it (a model is unavailable), tell the owner before dispatching.
 
 **8. Records.**
 
@@ -109,7 +109,7 @@ You report to the owner, in the owner's language, with the facts the phase has. 
 
 - the pull request URL, branch and exact head commit, or "pull request not opened yet";
 - each acceptance criterion with its status: passed or failed, with the worker's evidence, attributed (which worker, on which commit, what was observed, in the form that fits the criterion); or not run, and why (before implementation: "not implemented yet");
-- the reviewers' verdicts, the commit they apply to, and any model exception in force, or "reviews pending";
+- the reviewers' verdicts and the commit they apply to, or "reviews pending";
 - open questions that need the owner's decision, each with options and your recommendation;
 - what happens next.
 
