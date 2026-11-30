@@ -12,7 +12,7 @@ role lives in roles/<role>/ (its ROLE.md and, where it has them, its skills);
 files used by several roles live in shared/. Agents read the raw
 text of their instructions, so the contract for a ROLE.md is defined on raw
 lines (split on '\n' only) and never on rendered Markdown; see "The ROLE.md contract"
-in the README.
+in docs/role-contract.md.
 
 Standard library only; Python 3.10+.
 """
@@ -67,7 +67,7 @@ ROLE_NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 SKIPPED_DIRS = {".git", ".github", ROLES_DIR}
 
 # V2: a ROLE.md is judged on raw lines. All patterns are ASCII-only on purpose
-# ([0-9], literal spaces), so they mean exactly what the README says.
+# ([0-9], literal spaces), so they mean exactly what docs/role-contract.md says.
 LIST_MARKER = r"(?:[-*+]|[0-9]+[.)]) +"
 HASH_LINE = re.compile(r"^ *(?:" + LIST_MARKER + r")?#")
 FENCE_LINE = re.compile(r"^( *)((?:" + LIST_MARKER + r")*)(`{3,}|~{3,})(.*)$")

@@ -1132,20 +1132,25 @@ class RepositoryTest(unittest.TestCase):
                     self.assertTrue((REPO / ref).is_file(), f"{rel} names {ref}, which does not exist")
         self.assertGreater(found, 0)
 
-    def test_readme_names_only_existing_paths(self):
-        readme = (REPO / "README.md").read_text(encoding="utf-8")
-        for ref in PATH_REF.findall(readme):
-            with self.subTest(ref):
-                self.assertTrue((REPO / ref).is_file(), f"README.md names {ref}, which does not exist")
+    def test_docs_name_only_existing_paths(self):
+        # The README and every page in docs/ name repository paths the same way.
+        docs = sorted((REPO / "docs").glob("*.md"))
+        self.assertGreater(len(docs), 0)
+        for path in [REPO / "README.md"] + docs:
+            rel = path.relative_to(REPO).as_posix()
+            text = path.read_text(encoding="utf-8")
+            for ref in PATH_REF.findall(text):
+                with self.subTest(file=rel, ref=ref):
+                    self.assertTrue((REPO / ref).is_file(), f"{rel} names {ref}, which does not exist")
 
-    def test_readme_documents_the_ban_sentence(self):
-        readme = (REPO / "README.md").read_text(encoding="utf-8")
-        self.assertIn(BAN, " ".join(readme.split()))
+    def test_role_contract_documents_the_ban_sentence(self):
+        contract = (REPO / "docs/role-contract.md").read_text(encoding="utf-8")
+        self.assertIn(BAN, " ".join(contract.split()))
         self.assertEqual(check.AGENT_BAN, BAN)
 
-    def test_readme_documents_the_first_line_instruction(self):
-        readme = (REPO / "README.md").read_text(encoding="utf-8")
-        self.assertIn(STAMP_RULE, readme)
+    def test_role_contract_documents_the_first_line_instruction(self):
+        contract = (REPO / "docs/role-contract.md").read_text(encoding="utf-8")
+        self.assertIn(STAMP_RULE, contract)
         self.assertEqual(check.FIRST_LINE_RULE, STAMP_RULE)
 
 
