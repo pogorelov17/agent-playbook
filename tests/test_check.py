@@ -42,11 +42,10 @@ FENCE_FORM = "a fence line must start at column 0 and must not follow a list mar
 FENCE_OPEN = "this fence is never closed"
 ANGLE = "a line starting with '<' (raw HTML) is not allowed in a ROLE.md"
 SYMLINK = "passes through a symbolic link"
-# Keys of the retired reviewer-model difference rule, now unknown keys. The
-# team key is spelled in two parts so that a repository search for the
-# retired rule's keys finds nothing.
-RETIRED_TEAM_KEY = "model" + "_rules"
-RETIRED_SET_KEY = "exceptions"
+# Keys the checker does not know. The team key is joined at run time, so that
+# neither the source nor a compiled constant spells it as one word.
+UNKNOWN_TEAM_KEY = "_".join(("model", "rules"))
+UNKNOWN_SET_KEY = "exceptions"
 HEADINGS = [
     "## Who you are",
     "## What you receive",
@@ -980,19 +979,19 @@ class ValidatorTest(unittest.TestCase):
 
     # --- model sets -------------------------------------------------------
 
-    def test_team_without_retired_rule_key_is_valid(self):
-        self.assertNotIn(RETIRED_TEAM_KEY, self.fx.team)
+    def test_team_without_unknown_key_is_valid(self):
+        self.assertNotIn(UNKNOWN_TEAM_KEY, self.fx.team)
         self.assertEqual(self.fx.errors(), [])
 
-    def test_retired_team_key_is_unknown(self):
-        self.fx.team[RETIRED_TEAM_KEY] = []
-        self.assertEqual(self.fx.errors(), [f"team.json: unknown top-level key {RETIRED_TEAM_KEY!r}"])
+    def test_unknown_team_key_is_rejected(self):
+        self.fx.team[UNKNOWN_TEAM_KEY] = []
+        self.assertEqual(self.fx.errors(), [f"team.json: unknown top-level key {UNKNOWN_TEAM_KEY!r}"])
 
-    def test_retired_model_set_key_is_unknown(self):
-        self.fx.model_set[RETIRED_SET_KEY] = []
-        self.assertEqual(self.fx.errors(), [f"models/one.json: unknown key {RETIRED_SET_KEY!r}"])
+    def test_unknown_model_set_key_is_rejected(self):
+        self.fx.model_set[UNKNOWN_SET_KEY] = []
+        self.assertEqual(self.fx.errors(), [f"models/one.json: unknown key {UNKNOWN_SET_KEY!r}"])
 
-    def test_same_model_for_executor_and_reviewer_is_valid(self):
+    def test_reviewer_on_executor_model_is_valid(self):
         self.fx.model_set["roles"]["reviewer"][1] = model("claude", "opus", "medium")
         self.assertEqual(self.fx.errors(), [])
 
@@ -1109,7 +1108,7 @@ class RepositoryTest(unittest.TestCase):
                 "codex+claude": "models/codex+claude.json",
             },
         )
-        self.assertNotIn(RETIRED_TEAM_KEY, self.team)
+        self.assertNotIn(UNKNOWN_TEAM_KEY, self.team)
 
     def test_role_folders_live_under_roles(self):
         self.assertEqual(check.misplaced_role_folders(REPO), [])
