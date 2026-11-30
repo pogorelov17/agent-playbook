@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "codex+claude",
-  "description": "Roles split across both providers so that review crosses providers.",
+  "description": "Roles split across both providers.",
   "roles": {
     "lead": {"provider": "codex", "family": "astra", "effort": "high"},
     "executor": {"provider": "claude", "family": "opus", "effort": "high"},
