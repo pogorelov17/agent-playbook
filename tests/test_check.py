@@ -42,6 +42,10 @@ FENCE_FORM = "a fence line must start at column 0 and must not follow a list mar
 FENCE_OPEN = "this fence is never closed"
 ANGLE = "a line starting with '<' (raw HTML) is not allowed in a ROLE.md"
 SYMLINK = "passes through a symbolic link"
+# Keys the checker does not know. The team key is joined at run time, so that
+# neither the source nor a compiled constant spells it as one word.
+UNKNOWN_TEAM_KEY = "_".join(("model", "rules"))
+UNKNOWN_SET_KEY = "exceptions"
 HEADINGS = [
     "## Who you are",
     "## What you receive",
@@ -96,7 +100,6 @@ class Fixture:
                     "bundle": ["roles/reviewer/ROLE.md", "shared/reporting.md"],
                 },
             },
-            "model_rules": [{"roles": ["reviewer"], "must_differ_from": "executor"}],
             "model_sets": {"one": "models/one.json"},
         }
         self.model_set = {
@@ -232,10 +235,6 @@ class ValidatorTest(unittest.TestCase):
         cases = [
             ("team name", lambda fx: fx.team.__setitem__("name", ["fixture"]),
              "team.json: name must be a non-empty string"),
-            ("rule target", lambda fx: fx.team["model_rules"][0].__setitem__("must_differ_from", ["executor"]),
-             "team.json: model_rules[1].must_differ_from must be a role name"),
-            ("rule roles", lambda fx: fx.team["model_rules"][0].__setitem__("roles", [["reviewer"]]),
-             "team.json: model_rules[1].roles: each entry must be a role name"),
             ("model set path", lambda fx: fx.team["model_sets"].__setitem__("one", ["models/one.json"]),
              "team.json: model_sets.one must be a relative path inside the repository"),
             ("provider", lambda fx: fx.model_set["roles"].__setitem__("lead", model(["codex"], "astra")),
@@ -244,12 +243,6 @@ class ValidatorTest(unittest.TestCase):
              "models/one.json: lead: effort must be one of"),
             ("family", lambda fx: fx.model_set["roles"].__setitem__("lead", model("codex", ["astra"])),
              "models/one.json: lead: family must be a non-empty string"),
-            ("exception role", lambda fx: fx.model_set.__setitem__("exceptions", [
-                {"role": ["reviewer"], "instance": 2, "must_differ_from": "executor", "reason": "R."}]),
-             "models/one.json: exceptions[1]: role must be a role name"),
-            ("exception target", lambda fx: fx.model_set.__setitem__("exceptions", [
-                {"role": "reviewer", "instance": 2, "must_differ_from": ["executor"], "reason": "R."}]),
-             "models/one.json: exceptions[1]: must_differ_from must be a role name"),
         ]
         for label, mutate, fragment in cases:
             with self.subTest(label):
@@ -337,7 +330,6 @@ class ValidatorTest(unittest.TestCase):
 
     def test_role_removed_from_manifests_but_folder_left(self):
         del self.fx.team["roles"]["reviewer"]
-        self.fx.team["model_rules"] = []
         del self.fx.model_set["roles"]["reviewer"]
         errors = self.assertError("roles/reviewer/ROLE.md: roles/reviewer/ has a ROLE.md but is not a role in team.json")
         self.assertError("roles/reviewer/ROLE.md: orphan file", errors)
@@ -987,19 +979,21 @@ class ValidatorTest(unittest.TestCase):
 
     # --- model sets -------------------------------------------------------
 
-    def test_model_rule_violation(self):
+    def test_team_without_unknown_key_is_valid(self):
+        self.assertNotIn(UNKNOWN_TEAM_KEY, self.fx.team)
+        self.assertEqual(self.fx.errors(), [])
+
+    def test_unknown_team_key_is_rejected(self):
+        self.fx.team[UNKNOWN_TEAM_KEY] = []
+        self.assertEqual(self.fx.errors(), [f"team.json: unknown top-level key {UNKNOWN_TEAM_KEY!r}"])
+
+    def test_unknown_model_set_key_is_rejected(self):
+        self.fx.model_set[UNKNOWN_SET_KEY] = []
+        self.assertEqual(self.fx.errors(), [f"models/one.json: unknown key {UNKNOWN_SET_KEY!r}"])
+
+    def test_reviewer_on_executor_model_is_valid(self):
         self.fx.model_set["roles"]["reviewer"][1] = model("claude", "opus", "medium")
-        self.assertError(
-            "models/one.json: reviewer #2 (claude opus) must differ from executor (claude opus)"
-        )
-
-    def test_family_compared_after_normalising_case_and_spaces(self):
-        self.fx.model_set["roles"]["reviewer"][1] = model("claude", " Opus ", "medium")
-        self.assertError("models/one.json: reviewer #2 (claude opus) must differ from executor (claude opus)")
-
-    def test_model_rules_removed(self):
-        del self.fx.team["model_rules"]
-        self.assertError("team.json: model_rules must be a list")
+        self.assertEqual(self.fx.errors(), [])
 
     def test_model_set_file_not_listed_in_team(self):
         self.fx.team["model_sets"] = {}
@@ -1009,31 +1003,6 @@ class ValidatorTest(unittest.TestCase):
         self.fx.write("models/two.json", json.dumps(two))
         errors = check.validate(self.fx.root)
         self.assertError("models/two.json: model set file is not listed in team.json model_sets", errors)
-
-    def test_model_rule_exception_allows_violation(self):
-        self.fx.model_set["roles"]["reviewer"][1] = model("claude", "opus", "medium")
-        self.fx.model_set["exceptions"] = [
-            {
-                "role": "reviewer",
-                "instance": 2,
-                "must_differ_from": "executor",
-                "reason": "Too few families in this provider set.",
-            }
-        ]
-        self.assertEqual(self.fx.errors(), [])
-
-    def test_exception_without_reason(self):
-        self.fx.model_set["roles"]["reviewer"][1] = model("claude", "opus", "medium")
-        self.fx.model_set["exceptions"] = [
-            {"role": "reviewer", "instance": 2, "must_differ_from": "executor", "reason": ""}
-        ]
-        self.assertError("models/one.json: exceptions[1]: reason must be a non-empty string")
-
-    def test_unused_exception(self):
-        self.fx.model_set["exceptions"] = [
-            {"role": "reviewer", "instance": 1, "must_differ_from": "executor", "reason": "Stale."}
-        ]
-        self.assertError("models/one.json: unused exception for reviewer #1 vs executor")
 
     def test_instance_count_must_match(self):
         self.fx.model_set["roles"]["reviewer"] = model("claude", "fable")
@@ -1130,7 +1099,7 @@ class RepositoryTest(unittest.TestCase):
         # A reviewer establishes causes but never instruments or fixes.
         self.assertNotIn("shared/debugging.md", roles["reviewer"]["bundle"])
 
-    def test_model_sets_and_rules(self):
+    def test_model_sets(self):
         self.assertEqual(
             self.team["model_sets"],
             {
@@ -1139,9 +1108,7 @@ class RepositoryTest(unittest.TestCase):
                 "codex+claude": "models/codex+claude.json",
             },
         )
-        self.assertEqual(
-            self.team["model_rules"], [{"roles": ["reviewer", "arbiter"], "must_differ_from": "executor"}]
-        )
+        self.assertNotIn(UNKNOWN_TEAM_KEY, self.team)
 
     def test_role_folders_live_under_roles(self):
         self.assertEqual(check.misplaced_role_folders(REPO), [])

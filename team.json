@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "agent-playbook",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "roles": {
     "lead": {
       "stamp": "ROLE: lead",
@@ -71,9 +71,6 @@
       ]
     }
   },
-  "model_rules": [
-    {"roles": ["reviewer", "arbiter"], "must_differ_from": "executor"}
-  ],
   "model_sets": {
     "codex-only": "models/codex-only.json",
     "claude-only": "models/claude-only.json",

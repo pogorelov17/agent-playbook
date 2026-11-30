@@ -182,7 +182,7 @@ class Team:
         for key in ("name", "version"):
             if not is_name(data.get(key)):
                 self._err(f"{key} must be a non-empty string")
-        known = {"schema", "name", "version", "roles", "model_rules", "model_sets"}
+        known = {"schema", "name", "version", "roles", "model_sets"}
         for key in sorted(set(data) - known):
             self._err(f"unknown top-level key {key!r}")
 
@@ -197,7 +197,6 @@ class Team:
             if self._check_role(name, spec):
                 self.roles[name] = spec
 
-        self._check_rules(data.get("model_rules"))
         sets = data.get("model_sets")
         if not isinstance(sets, dict) or not sets:
             self._err("model_sets must be a non-empty object")
@@ -261,47 +260,6 @@ class Team:
                 self._err(f"{where}.bundle: {rel} is neither under {own}/ nor {SHARED}/")
                 ok = False
         return ok
-
-    def _check_rules(self, rules) -> None:
-        if not isinstance(rules, list):
-            self._err("model_rules must be a list")
-            return
-        names = set(self.declared)
-        for i, rule in enumerate(rules, 1):
-            where = f"model_rules[{i}]"
-            if not isinstance(rule, dict):
-                self._err(f"{where} must be an object")
-                continue
-            for key in sorted(set(rule) - {"roles", "must_differ_from"}):
-                self._err(f"{where}: unknown key {key!r}")
-            roles = rule.get("roles")
-            target = rule.get("must_differ_from")
-            if not isinstance(roles, list) or not roles:
-                self._err(f"{where}.roles must be a non-empty list")
-                continue
-            for r in roles:
-                if not isinstance(r, str):
-                    self._err(f"{where}.roles: each entry must be a role name, got {r!r}")
-                elif r not in names:
-                    self._err(f"{where}.roles: unknown role {r!r}")
-            if not isinstance(target, str):
-                self._err(f"{where}.must_differ_from must be a role name, got {target!r}")
-            elif target not in names:
-                self._err(f"{where}.must_differ_from: unknown role {target!r}")
-            elif target in roles:
-                self._err(f"{where}: a role cannot be required to differ from itself")
-
-    def model_rules(self) -> list[dict]:
-        rules = self.data.get("model_rules")
-        if not isinstance(rules, list):
-            return []
-        return [
-            r for r in rules
-            if isinstance(r, dict)
-            and isinstance(r.get("roles"), list)
-            and all(isinstance(x, str) for x in r["roles"])
-            and isinstance(r.get("must_differ_from"), str)
-        ]
 
     def model_sets(self) -> dict[str, str]:
         sets = self.data.get("model_sets")
@@ -479,8 +437,8 @@ def check_forbidden(rel: str, text: str) -> list[str]:
     return errors
 
 
-def instances_of(entry, count: int, where: str, errors: list[str]) -> list[dict] | None:
-    """Validate a role's model entries; return them with families normalised."""
+def check_instances(entry, count: int, where: str, errors: list[str]) -> None:
+    """Validate a role's model entries, one per instance."""
     if count == 1:
         items = [entry] if isinstance(entry, dict) else None
         shape = "an object"
@@ -489,29 +447,21 @@ def instances_of(entry, count: int, where: str, errors: list[str]) -> list[dict]
         shape = f"a list of {count} entries"
     if items is None:
         errors.append(f"{where} must be {shape} (instances: {count})")
-        return None
-    out = []
+        return
     for i, item in enumerate(items, 1):
         tag = where if count == 1 else f"{where} #{i}"
         if not isinstance(item, dict):
             errors.append(f"{tag} must be an object")
             continue
-        ok = True
         for key in sorted(set(item) - MODEL_KEYS):
             errors.append(f"{tag}: unknown key {key!r}")
         provider, family, effort = item.get("provider"), item.get("family"), item.get("effort")
         if not isinstance(provider, str) or provider not in PROVIDERS:
             errors.append(f"{tag}: provider must be one of {sorted(PROVIDERS)}, got {provider!r}")
-            ok = False
         if not is_name(family):
             errors.append(f"{tag}: family must be a non-empty string")
-            ok = False
         if not isinstance(effort, str) or effort not in EFFORTS:
             errors.append(f"{tag}: effort must be one of {sorted(EFFORTS)}, got {effort!r}")
-            ok = False
-        if ok:
-            out.append({"provider": provider, "family": family.strip().lower(), "effort": effort})
-    return out if len(out) == len(items) else None
 
 
 def check_model_set(root: Path, team: Team, set_name: str, rel: str) -> list[str]:
@@ -533,7 +483,7 @@ def check_model_set(root: Path, team: Team, set_name: str, rel: str) -> list[str
         errors.append(f"{rel}: schema must be {SCHEMA_VERSION}, got {schema!r}")
     if data.get("name") != set_name:
         errors.append(f"{rel}: name must be {set_name!r}, got {data.get('name')!r}")
-    for key in sorted(set(data) - {"schema", "name", "description", "roles", "exceptions"}):
+    for key in sorted(set(data) - {"schema", "name", "description", "roles"}):
         errors.append(f"{rel}: unknown key {key!r}")
     if "description" in data and not isinstance(data["description"], str):
         errors.append(f"{rel}: description must be a string, got {data['description']!r}")
@@ -547,63 +497,9 @@ def check_model_set(root: Path, team: Team, set_name: str, rel: str) -> list[str
     for name in roles:
         if name not in team.declared:
             errors.append(f"{rel}: unknown role {name!r}")
-    models: dict[str, list[dict]] = {}
     for name, spec in team.roles.items():
         if name in roles:
-            items = instances_of(roles[name], spec["instances"], f"{rel}: {name}", errors)
-            if items is not None:
-                models[name] = items
-
-    exceptions = data.get("exceptions", [])
-    declared: dict[tuple, bool] = {}
-    if not isinstance(exceptions, list):
-        errors.append(f"{rel}: exceptions must be a list")
-        exceptions = []
-    for i, exc in enumerate(exceptions, 1):
-        where = f"{rel}: exceptions[{i}]"
-        if not isinstance(exc, dict):
-            errors.append(f"{where} must be an object")
-            continue
-        for key in sorted(set(exc) - {"role", "instance", "must_differ_from", "reason"}):
-            errors.append(f"{where}: unknown key {key!r}")
-        if not is_name(exc.get("reason")):
-            errors.append(f"{where}: reason must be a non-empty string")
-        bad = False
-        for key in ("role", "must_differ_from"):
-            if not isinstance(exc.get(key), str):
-                errors.append(f"{where}: {key} must be a role name, got {exc.get(key)!r}")
-                bad = True
-        inst = exc.get("instance", 1)
-        if not is_int(inst) or inst < 1:
-            errors.append(f"{where}: instance must be a positive integer")
-            bad = True
-        if not bad:
-            declared[(exc["role"], inst, exc["must_differ_from"])] = False
-
-    for rule in team.model_rules():
-        target = rule["must_differ_from"]
-        for name in rule["roles"]:
-            if name not in models or target not in models:
-                continue
-            for i, mine in enumerate(models[name], 1):
-                for j, theirs in enumerate(models[target], 1):
-                    if (mine["provider"], mine["family"]) != (theirs["provider"], theirs["family"]):
-                        continue
-                    key = (name, i, target)
-                    if key in declared:
-                        declared[key] = True
-                        continue
-                    tag = name if len(models[name]) == 1 else f"{name} #{i}"
-                    ttag = target if len(models[target]) == 1 else f"{target} #{j}"
-                    errors.append(
-                        f"{rel}: {tag} ({mine['provider']} {mine['family']}) must differ from "
-                        f"{ttag} ({theirs['provider']} {theirs['family']}) and no exception is declared"
-                    )
-    for (name, inst, target), used in declared.items():
-        if not used:
-            errors.append(
-                f"{rel}: unused exception for {name} #{inst} vs {target}: no rule is violated there"
-            )
+            check_instances(roles[name], spec["instances"], f"{rel}: {name}", errors)
     return errors
 
 
