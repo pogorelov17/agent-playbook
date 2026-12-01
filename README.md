@@ -34,7 +34,7 @@ flowchart TD
     repair -->|New commit| reviews
     approve -->|Reviewers disagree or a finding is disputed| arbiter
     arbiter -->|Significant finding holds| repair
-    arbiter -->|No significant finding holds| reviews
+    arbiter -->|No significant finding holds| approve
     approve -->|3 repairs did not fix it| decide
 
     classDef owner fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
@@ -77,7 +77,7 @@ How a change gets to you:
 
 1. You and the lead agree on a spec. The executor builds it and opens a draft pull request.
 2. Both reviewers review the same commit. A reviewer requests changes for only two reasons: a significant finding, marked `[SIGNIFICANT]`, or an acceptance check the team can run that has no evidence. A significant finding is something that goes against the spec, breaks something that used to work, or is likely to happen and cause real damage ([`shared/severity.md`](shared/severity.md)). Everything else, such as unlikely coincidences, cosmetic glitches, naming or style, is ignored: it is not reported, not fixed and not sent to you. Checks that only you can do are sent to you while the reviews run.
-3. If the reviewers disagree, or someone disputes a finding or whether it is significant, the arbiter rules before anything is repaired. The arbiter is also brought in when a finding still stands after two repairs. If no significant finding holds, a fresh reviewer reviews the same commit again.
+3. If the reviewers disagree, or someone disputes a finding or whether it is significant, the arbiter rules before anything is repaired. The arbiter is also brought in when a finding still stands after two repairs. If no significant finding behind a reviewer's "request changes" holds and that review was otherwise complete, the "request changes" counts as an approval and no new review is needed. If that review left a check the team can run without evidence, a fresh reviewer reviews the same commit again.
 4. A significant finding that stands goes back to an executor for repair, and two fresh reviewers review the new commit.
 5. Each significant finding gets at most 3 repair attempts. If it still stands after the third, the lead stops and you decide: accept it and decide on the merge yourself with no further review, allow more attempts, or rethink the plan or the spec.
 6. The pull request is ready when every check the team can run has evidence and both reviewers approve the same commit. You then decide whether to merge.
