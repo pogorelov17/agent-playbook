@@ -25,10 +25,10 @@ Go through the whole diff. For each area, ask the questions; anything you cannot
 
 ## Writing findings
 
-Each finding:
+Each finding starts with its class marker, `[BLOCKER]`, `[DEFERRED]` or `[NIT]` (`shared/severity.md`); a BLOCKER also names its ground, (a), (b) or (c):
 
 ```
-[BLOCKING] src/export.py:42 — rows over the limit are silently truncated instead of rejected.
+[BLOCKER] (a) src/export.py:42 — rows over the limit are silently truncated instead of rejected.
 Consequence: users lose data without an error; violates acceptance criterion 4.
 Evidence: `python -m pytest tests/test_export.py -k limit` → 1 failed: expected 413, got 200
           (from a modified copy: this test added in a throwaway copy of the tree).
@@ -36,4 +36,5 @@ Evidence: `python -m pytest tests/test_export.py -k limit` → 1 failed: expecte
 
 - Be precise and neutral. Say what is wrong and why it matters; propose a fix only when it helps understanding.
 - One problem per finding. If the same problem appears in several places, list the places in one finding.
-- If you are not sure, say so and say what would settle it. Do not inflate uncertainty into a blocking finding or deflate a real problem into a note.
+- A BLOCKER claimed under (c) adds a `Preconditions:` line saying why they are realistic; a DEFERRED finding adds one saying why they are unlikely or out of scope.
+- If you are not sure, say so and say what would settle it. When the doubt is between two classes, choose the lower class, as `shared/severity.md` says; the lead or the arbiter decides. Do not inflate uncertainty into a BLOCKER or deflate a real problem into a NIT.
