@@ -10,7 +10,7 @@ A review answers one question: does this exact commit do what the spec requires,
 
 ## What to check
 
-Go through the whole diff. For each area, ask the questions; anything you cannot answer "yes" to with evidence is a candidate finding. A candidate becomes a finding only when it establishes a BLOCKER ground (`shared/severity.md`).
+Go through the whole diff. For each area, ask the questions; anything you cannot answer "yes" to with evidence is a candidate finding. A candidate becomes a finding only when it establishes a ground of a significant finding (`shared/severity.md`).
 
 - **Requirements.** Is every team-checkable acceptance criterion met (a `Check:` or `Manual check:`), with the check passing when you run it? An `Owner check:` is not yours to run: report it `awaiting owner` (role rule 3). Is every decision in the spec implemented exactly (names, formats, values)? Is anything in the non-goals implemented anyway?
 - **Architecture.** Does the change fit the existing structure, or does it duplicate, bypass or contradict it? Are the responsibilities in the right place? Are the project's living documents updated if the design changed?
@@ -21,14 +21,14 @@ Go through the whole diff. For each area, ask the questions; anything you cannot
 - **Security.** Input validation at trust boundaries, injection (SQL, shell, path, template), authentication and authorization checks, secrets in code or logs, unsafe deserialization, dependency additions and their source.
 - **Tests.** Do the new tests test the behaviour the spec describes, through public interfaces? Would they fail if the code were wrong? Try it for the important ones in a throwaway copy of the tree (`shared/verification.md`): break the code there, run the test, see it fail, then delete the copy. Are the edge cases above covered?
 - **Records.** Does the diff contain no spec, plan or report files? Does the pull request description carry the spec and the plan?
-- **Readability.** Can the next engineer understand and change this code? Naming, comments, formatting and style are not findings unless they establish a BLOCKER ground, for example by violating a decision of the spec.
+- **Readability.** Can the next engineer understand and change this code? Naming, comments, formatting and style are not findings unless they establish a ground of a significant finding, for example by violating a decision of the spec.
 
 ## Writing findings
 
-Each finding starts with the marker `[BLOCKER]` and names its ground, (a), (b) or (c) (`shared/severity.md`):
+Each finding starts with the marker `[SIGNIFICANT]` and names its ground, (a), (b) or (c) (`shared/severity.md`):
 
 ```
-[BLOCKER] (a) src/export.py:42 — rows over the limit are silently truncated instead of rejected.
+[SIGNIFICANT] (a) src/export.py:42 — rows over the limit are silently truncated instead of rejected.
 Consequence: users lose data without an error; violates acceptance criterion 4.
 Evidence: `python -m pytest tests/test_export.py -k limit` → 1 failed: expected 413, got 200
           (from a modified copy: this test added in a throwaway copy of the tree).
@@ -36,5 +36,5 @@ Evidence: `python -m pytest tests/test_export.py -k limit` → 1 failed: expecte
 
 - Be precise and neutral. Say what is wrong and why it matters; propose a fix only when it helps understanding.
 - One problem per finding. If the same problem appears in several places, list the places in one finding.
-- A BLOCKER claimed under (c) adds a `Preconditions:` line saying why they are realistic (`shared/severity.md`).
-- Report a BLOCKER only when you can state its ground with evidence. When you cannot, there is no finding: do not inflate uncertainty into a BLOCKER, and do not report the observation (`shared/severity.md`).
+- A significant finding claimed under (c) adds a `Preconditions:` line saying why they are likely (`shared/severity.md`).
+- Report a significant finding only when you can state its ground with evidence. When you cannot, there is no finding: do not inflate uncertainty into a significant finding, and do not report the observation (`shared/severity.md`).
