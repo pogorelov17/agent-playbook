@@ -24,6 +24,7 @@ flowchart TD
     triage{"Lead · Triage verdicts"}
     recheck["Fresh review for each missing approval · Same head"]
     arbiter["Arbiter · Resolve findings"]
+    budget{"Owner · Finding still stands after 3 attempts"}
 
     request --> lead
     lead --> exec
@@ -36,8 +37,13 @@ flowchart TD
     approve -->|No| triage
     triage -->|Only evidence missing| recheck
     triage -->|Disputed or conflicting| arbiter
-    triage -->|BLOCKER stands| exec
-    arbiter -->|BLOCKER upheld| exec
+    triage -->|BLOCKER stands, attempts left| exec
+    triage -->|Finding used its 3 attempts| budget
+    arbiter -->|BLOCKER upheld, attempts left| exec
+    arbiter -->|BLOCKER upheld after 3 attempts| budget
+    budget -->|a: accept, no further review| merge
+    budget -->|b: more attempts| exec
+    budget -->|c: re-examine| lead
     arbiter -->|No BLOCKER holds| recheck
     recheck --> approve
 
@@ -46,7 +52,7 @@ flowchart TD
     classDef review fill:#f5f3ff,stroke:#8b5cf6,color:#4c1d95
     classDef decision fill:#fff7ed,stroke:#d97706,color:#78350f
 
-    class request,lead,merge owner
+    class request,lead,merge,budget owner
     class exec,pr work
     class r1,r2,recheck review
     class approve,triage,arbiter decision
@@ -69,7 +75,7 @@ Each role lives in `roles/<role>/`: its `ROLE.md` and, where it has them, its ow
 
 ## 🔄 Delivery workflow
 
-The executor opens a draft pull request, two reviewers review the same commit independently, and only the owner merges. Reviewers class every finding `[BLOCKER]`, `[DEFERRED]` or `[NIT]` against the spec's threat model ([`shared/severity.md`](shared/severity.md)): a reviewer returns `REQUEST_CHANGES` for either of two triggers: a standing BLOCKER (a spec violation, a regression, or a realistic path to serious harm), or an applicable team-checkable acceptance criterion without evidence. DEFERRED findings (real defects with no BLOCKER ground, such as unlikely or out-of-scope preconditions) and NIT findings (no effect on behaviour) are listed to the owner in the chat and never hold the pull request open. Acceptance checks that only the owner can perform (`Owner check:`) go to the owner in parallel with the reviews and are never a reason for `REQUEST_CHANGES`. When the verdicts conflict, or a finding or its class is disputed (or after two failed repair rounds), the arbiter rules before any repair. An upheld BLOCKER leads to a repair by a fresh executor on the same branch and two fresh reviews of the new commit; if no finding behind a `REQUEST_CHANGES` holds as a BLOCKER, a replacement reviewer reviews the unchanged commit; the lead decides a ruling that stays unresolved, or a question about the spec's meaning, on the arbiter's recommendation. After approving the spec, the owner is contacted only for owner checks, at the round budget, when the pull request is ready for their decision, when no reading of the approved spec lets the work continue, or when the delivery is blocked on something only the owner can provide or approve (access, credentials or information that no worker can obtain, or a deviation from the model assignment). Round budget: if a BLOCKER still stands after the reviews of the third repair round, the lead stops and the owner chooses to accept specified standing findings as known issues on the reviewed head (fresh reviewers then review that unchanged head, and both approvals are still required), to run one more round, or to re-examine the plan or the spec.
+The executor opens a draft pull request, two reviewers review the same commit independently, and only the owner merges. There is one class of finding, the `[BLOCKER]` ([`shared/severity.md`](shared/severity.md)): a spec violation, a regression, or a realistic path to serious harm within the spec's threat model (the one the spec states anywhere, or the template default when it states none). Everything else is ignored: it is not reported as a finding, not fixed in the pull request, not filed and not sent to the owner. A reviewer returns `REQUEST_CHANGES` for either of two triggers: a standing BLOCKER, or an applicable team-checkable acceptance criterion without evidence. Acceptance checks that only the owner can perform (`Owner check:`) go to the owner in parallel with the reviews and are never a reason for `REQUEST_CHANGES`. When the verdicts conflict, or a finding or whether it is a BLOCKER is disputed (or when a finding still stands after its second repair attempt), the arbiter rules before any repair. An upheld BLOCKER leads to a repair by a fresh executor on the same branch and two fresh reviews of the new commit; if no finding behind a `REQUEST_CHANGES` holds as a BLOCKER, a replacement reviewer reviews the unchanged commit; the lead decides a ruling that stays unresolved, or a question about the spec's meaning, on the arbiter's recommendation. Repair budget per finding: each BLOCKER finding gets at most 3 repair attempts, and a BLOCKER first raised in a later round is a new finding with its own count of 3. When a finding still stands after its third attempt, the lead stops and the owner chooses to accept the standing finding and decide on the merge themselves, with no further review; to allow more repair attempts for that finding; or to re-examine the plan or the spec. After approving the spec, the owner is contacted only for owner checks, when a finding exhausts its repair budget, when the pull request is ready for their decision, when no reading of the approved spec lets the work continue, or when the delivery is blocked on something only the owner can provide or approve (access, credentials or information that no worker can obtain, or a deviation from the model assignment).
 
 ## 🎛️ Model sets
 
