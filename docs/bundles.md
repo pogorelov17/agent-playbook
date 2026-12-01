@@ -1,0 +1,35 @@
+# 📦 How a bundle is assembled
+
+How `team.json` turns the files of this repository into one instruction file per agent, and what a launcher should rely on.
+
+A **lead** talks to the human owner, clarifies the task, writes a spec and a plan, and dispatches **workers**. Each worker runs alone in its own isolated workspace, with no shared memory and no view of the others. This repository holds the instructions each of them reads. It is plain Markdown and JSON with no tie to any particular launcher: any tool can assemble one instruction file per role from it.
+
+`team.json` lists, per role, the ordered files of its **bundle**:
+
+```json
+"executor": {
+  "stamp": "ROLE: executor",
+  "instances": 1,
+  "bundle": [
+    "roles/executor/ROLE.md",
+    "roles/executor/skills/following-plan.md",
+    "roles/executor/skills/tests-first.md",
+    "roles/executor/skills/handling-review.md",
+    "shared/verification.md",
+    "shared/debugging.md",
+    "shared/reporting.md"
+  ]
+}
+```
+
+A bundle always starts with the role's `roles/<role>/ROLE.md`, then the role's own skills, then the shared files it needs. The instruction file for a role is these files concatenated in that order. A launcher loads it into the agent's context before the agent does anything. `instances: 2` means two agents with the same instructions run independently.
+
+To see exactly what an agent receives:
+
+```sh
+python3 scripts/check.py --print executor > executor.md   # word count on stderr
+```
+
+Each file in the output is preceded by an HTML comment naming it, e.g. `<!-- file: roles/executor/ROLE.md -->`.
+
+**For launchers and other consumers.** Read the bundle paths from `team.json` rather than hard-coding them. Since version 2.0.0 the role folders live in `roles/<role>/`; in 1.x they were top-level folders, so every bundle path `<role>/...` became `roles/<role>/...`. The cross-references inside the role texts and the `--print` file markers use the new paths; `shared/`, `models/`, the `team.json` format (schema 1), the bundle order and the `--print` interface are unchanged.
