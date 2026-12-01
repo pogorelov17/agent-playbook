@@ -36,7 +36,7 @@ Each question carries its own recommendation, so the owner can answer with one w
 
 Example:
 
-> **Storage for saved reports.** (a) **SQLite file next to the app (recommended)**: no new service, enough for one server; moving to Postgres later needs a migration. (b) Postgres: survives scaling to several servers, but needs a managed database and credentials. (c) JSON files: simplest, but no concurrent writes. If you have no preference, I will use (a).
+> **Storage for saved reports.** (a) **An embedded database stored beside the app (recommended)**: no new service, enough for one server; moving to a database server later needs a migration. (b) A database server that several app instances can share: survives scaling to several servers, but needs setup and credentials. (c) JSON files: simplest, but no concurrent writes. If you have no preference, I will use (a).
 
 Number the questions so the owner can answer "1a, 2b, 3 as recommended".
 
