@@ -17,6 +17,7 @@ A **lead** talks to the human owner, clarifies the task, writes a spec and a pla
     "roles/executor/skills/handling-review.md",
     "shared/verification.md",
     "shared/debugging.md",
+    "shared/severity.md",
     "shared/reporting.md"
   ]
 }
