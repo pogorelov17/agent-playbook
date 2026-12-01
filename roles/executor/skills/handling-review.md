@@ -1,6 +1,6 @@
 # Handling review findings
 
-In a repair round you receive the reviewers' BLOCKER findings through the lead, classed as in `shared/severity.md`. Your job is to make the code right, not to make the reviewers happy. A finding is a claim about the code; treat it like any claim: check it.
+In a repair round you receive the reviewers' BLOCKER findings through the lead (`shared/severity.md`). Your job is to make the code right, not to make the reviewers happy. A finding is a claim about the code; treat it like any claim: check it.
 
 ## For every finding
 
@@ -19,14 +19,8 @@ In a repair round you receive the reviewers' BLOCKER findings through the lead, 
 - Never close an objection yourself. You report your outcome; the reviewers re-review the new commit, and the lead decides on disputes (with the arbiter if needed).
 - Do not argue in the pull request.
 - Fix the cause, not the symptom the reviewer pointed at. If the same problem exists elsewhere, fix it there too and say so.
-- Keep the scope: a finding does not license unrelated changes. If you notice something unrelated, report it.
+- Keep the scope: a finding does not license unrelated changes. If you notice something unrelated that establishes a BLOCKER ground under `shared/severity.md`, report it with its ground and evidence; ignore anything else.
 
-## DEFERRED and NIT findings
+## Nothing else
 
-You fix every BLOCKER finding that is confirmed. DEFERRED and NIT findings never block, and the lead reports them to the owner; you are not required to fix any of them.
-
-- You may fix at most 3 DEFERRED or NIT findings per repair round.
-- Only in files the repair already changes for a BLOCKER finding.
-- Each with its own test where it changes behaviour, written first (`roles/executor/skills/tests-first.md`).
-- List each in your report: the finding, the commit, the test and its output.
-- Fix no other DEFERRED or NIT finding, however easy it looks. Reason: every extra change is new code for both reviewers and can open a new round.
+You fix the BLOCKER findings you are given that are confirmed, and nothing else, however easy another change looks. Each fix that changes behaviour gets its own test, written first (`roles/executor/skills/tests-first.md`). Reason: every extra change is new code for both reviewers and can open a new round.
