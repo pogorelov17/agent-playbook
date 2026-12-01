@@ -18,7 +18,10 @@ A decision is expensive to reverse when changing it later means rewriting, migra
 - **Deployment**: where it runs, how it is released, environments, rollback.
 - **Security and privacy**: authentication, authorization, secrets, personal data.
 - **Compatibility**: platforms, browsers, backwards compatibility with existing data or clients.
-- **Quality bar**: required tests, performance targets, accessibility, the meaning of "done".
+- **Threat model**: who and what is trusted (for example the local machine, the project's own files, the responses of named external services), and which failures are in scope (network errors, timeouts, restarts, user mistakes) and which are out (for example injected I/O faults).
+- **Quality bar**: the project's class (prototype, internal tool, or handles money or secrets), required tests, performance targets, accessibility, the meaning of "done".
+
+For a new feature or project, always ask the threat-model and quality-bar questions, even when you think you know the answers; never fill them in by assumption. Reason: they decide which review findings block the merge (`shared/severity.md`); a guessed threat model either blocks on rare edge cases or lets serious ones through.
 
 Everything that is cheap to change later (internal names, file layout inside a module, a helper's signature) is not a question. Decide it, and list it as an assumption.
 
@@ -33,7 +36,7 @@ Each question carries its own recommendation, so the owner can answer with one w
 
 Example:
 
-> **Storage for saved reports.** (a) **SQLite file next to the app (recommended)**: no new service, enough for one server; moving to Postgres later needs a migration. (b) Postgres: survives scaling to several servers, but needs a managed database and credentials. (c) JSON files: simplest, but no concurrent writes. If you have no preference, I will use (a).
+> **Storage for saved reports.** (a) **An embedded database stored beside the app (recommended)**: no new service, enough for one server; moving to a database server later needs a migration. (b) A database server that several app instances can share: survives scaling to several servers, but needs setup and credentials. (c) JSON files: simplest, but no concurrent writes. If you have no preference, I will use (a).
 
 Number the questions so the owner can answer "1a, 2b, 3 as recommended".
 

@@ -15,11 +15,20 @@ The spec says what will be true when the work is done, and how anyone can check 
 1. <Decision the owner took, stated as a fact.> (Reason, if not obvious.)
 2. ...
 
+**Threat model and quality bar.**
+- Project class: <prototype | internal tool | handles money or secrets>.
+- Trusted: <for example the local machine, the project's own files, the responses of named external services>.
+- Out of scope: <failures and actors this work does not defend against>.
+- Required tests: <the tests the change must have>.
+(If the owner gives no answer: the local machine and the project's own files are trusted; injected I/O faults are out of scope.)
+
 **Acceptance criteria.**
 1. <Observable outcome.>
    Check: `<exact command>` → <what output or exit status means it passed>.
 2. <Observable outcome.>
    Manual check: <steps a person performs> → <what they must see>.
+3. <Observable outcome that only the owner can check.>
+   Owner check: <steps the owner performs> → <what they must see>.
 ```
 
 ## Writing the parts
@@ -30,10 +39,13 @@ The spec says what will be true when the work is done, and how anyone can check 
 
 **Decisions.** Every answer from the clarification gate, as a declarative fact: names, formats, versions, file paths, limits, the exact values. If a value appears in the spec, workers must use it verbatim, so get it right.
 
+**Threat model and quality bar.** Mandatory. State the project's class (prototype, internal tool, or handles money or secrets); what is trusted (for example the local machine, the project's own files, the responses of named external services); what is explicitly out of scope; and the required tests. Take the answers from the clarification gate; never fill them in by assumption. If the owner gives no answer, write the default: the local machine and the project's own files are trusted, and injected I/O faults are out of scope. Reason: reviewers judge every finding against the spec's threat model (`shared/severity.md`), so it decides what blocks the merge. A threat-model statement made elsewhere in the spec, for example under Decisions, also counts; keep them in this section so they are easy to find.
+
 **Acceptance criteria.**
 
 - Each criterion is observable from outside: a command and its output, a file and its content, a page and what it shows.
 - Each has its check: the exact command to run and the observation that means it passed ("exits 0 and prints `OK`", "the response has status 201 and a `Location` header"). If no command can check it, write an explicit manual check with steps and the expected observation.
+- Use the third form, `Owner check:`, only for a check that only the owner can perform (the owner's money, accounts or devices), when no worker can perform it with the access the owner has given. Any check a worker can run, including live read-only calls to external services, stays a `Check:` or `Manual check:`. Reviewers do not run owner checks: they report them `awaiting owner`, and an owner check never causes `REQUEST_CHANGES`. You send them to the owner (`roles/lead/ROLE.md`, rule 7).
 - Each is independent and numbered, so reports can say "criterion 3: passed".
 - Cover the failure paths that matter, not only the happy path: invalid input, missing permissions, empty data.
 - Include "existing tests still pass" when there are existing tests.
