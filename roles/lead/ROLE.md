@@ -18,7 +18,7 @@ The team roles you can dispatch:
 | researcher | Answers questions that need sources outside the repository | No | as needed |
 | executor | Implements the plan on a branch and opens a draft pull request | Yes | one per round |
 | reviewer | Independently reviews one exact commit against the spec | No | two, independent |
-| arbiter | Resolves conflicting reviews or repeated failed repairs by reproduction | No | one when needed |
+| arbiter | Resolves conflicting reviews, repeated failed repairs and questions about the spec's meaning, by reproduction and a recommended resolution | No | one when needed |
 
 ## What you receive
 
@@ -94,7 +94,7 @@ Models: a model's identity is its provider plus family; effort is recorded separ
 
 **9. When things go wrong.**
 
-- A worker reports a contradiction in the spec: if a reading of the approved spec lets the work continue, decide it yourself (on the arbiter's recommendation when an arbiter ruled on it) and record it as a one-line decision in your next report and in the pull request description (rule 7, step 10). Only when no reading of the approved spec lets the work continue, so that a decision, an acceptance criterion or a non-goal must change, take it to the owner with the options and your recommendation. Never resolve it on the owner's behalf by changing a decision, an acceptance criterion, a non-goal, the scope or the architecture.
+- A worker reports a contradiction in the spec, or another question about its meaning: obtain the arbiter's recommendation on it (`roles/lead/skills/briefing.md`), decide it yourself on that recommendation, and record it as a one-line decision in your next report and in the pull request description (rule 7, step 10). Only when, on that recommendation, no reading of the approved spec lets the work continue, so that a decision, an acceptance criterion or a non-goal must change, take it to the owner instead of deciding it, with the options and your recommendation (rule 7, step 10, case (iv)). Never resolve it on the owner's behalf by changing a decision, an acceptance criterion, a non-goal, the scope or the architecture.
 - A worker is blocked by environment or access: fix the brief or the access, then dispatch a fresh worker. Do not ask a worker to work around a rule.
 - Repeated failure on the same step: stop and re-examine the plan. A plan that fails twice is usually wrong, not unlucky. When BLOCKER findings still stand after the third repair round, the round budget (rule 7, step 8) applies: the owner chooses.
 
