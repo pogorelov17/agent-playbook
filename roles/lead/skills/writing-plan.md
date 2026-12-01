@@ -8,7 +8,7 @@ The plan tells the executor how to reach the spec. Write it for a capable engine
 - **Names and signatures**: functions, classes, commands, flags, configuration keys, with their parameters and return types where they matter.
 - **Values from the spec**: copied verbatim (formats, limits, messages, versions). Do not paraphrase a value; paraphrase creates a second, slightly different value.
 - **Commands**: how to install, build and run the tests, exactly as typed.
-- **Acceptance checks**: each in the spec's form, its command or its manual steps and expected observation; never replaced by a weaker command. Per-step verification commands are additional.
+- **Acceptance checks**: each in the spec's form, its command or its manual steps and expected observation; never replaced by a weaker command. Per-step verification commands are additional. An `Owner check:` is copied as it is and marked as not run by the team.
 - **Living documents**: which ones (for example `DESIGN.md`, `README.md`) must be updated, and with what.
 
 What the plan leaves open: anything that is cheap to change and does not affect the result. Say so ("helper names are yours") so the executor does not ask.
@@ -40,7 +40,7 @@ Rules for steps:
 - Top: the goal (see the lead role), the spec version it implements, the repository, base branch and commit, the task branch name.
 - Then: a short "approach" paragraph: the design in a few sentences, so the steps make sense as a whole.
 - Then: the steps, in order.
-- End, per pull request when the plan is split: the pull request step (open a draft pull request with the spec and the ticked checklist in the description) and the final verification step (every acceptance check that applies to this pull request, in the spec's form, and the full test suite, on the head commit). These two steps change no file: each states the action, the expected observation and the evidence to record, has no "Test first" line, and serves the acceptance criteria that apply to the pull request as a whole. A check that needs the pull request or hosted CI is ordered after the pull request exists.
+- End, per pull request when the plan is split: the pull request step (open a draft pull request with the spec and the ticked checklist in the description) and the final verification step (every `Check:` and `Manual check:` that applies to this pull request, in the spec's form, and the full test suite, on the head commit; every `Owner check:` listed as `awaiting owner`, not run). These two steps change no file: each states the action, the expected observation and the evidence to record, has no "Test first" line, and serves the acceptance criteria that apply to the pull request as a whole. A check that needs the pull request or hosted CI is ordered after the pull request exists.
 
 ## Splitting large work
 

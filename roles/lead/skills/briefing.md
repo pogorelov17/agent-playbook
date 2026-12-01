@@ -16,9 +16,9 @@ If the brief is incomplete, the worker either stops and asks (a wasted round) or
 
 - **Scout**: the specific questions, numbered; the commit to examine; what you will use the answers for (so it knows what detail matters).
 - **Researcher**: the questions; the decision they inform; how recent sources must be; any sources to prefer or avoid.
-- **Executor**: the task branch name; in a repair round, the review findings to address and the existing pull request URL.
-- **Reviewer**: the pull request URL and the exact commit to review; in a replacement review, only the arbiter's ruling section(s) for the verdict being replaced. Never the other reviewer's report.
-- **Arbiter**: the pull request URL and the exact commit under dispute; both reviewers' reports, only after both are finished; the executor's response, if any; the specific disputed claims.
+- **Executor**: the task branch name; in a repair round, the existing pull request URL, the standing BLOCKER findings to address, and the rule that it may also fix at most 3 DEFERRED or NIT findings per repair round, only in files the repair already changes (`roles/executor/ROLE.md`). Give no DEFERRED or NIT finding as work to do; if you attach any, mark them optional.
+- **Reviewer**: the pull request URL and the exact commit to review; in a replacement review, only the arbiter's ruling section(s) for the verdict being replaced; in a review of a repaired commit, the findings the owner accepted as known issues and the arbiter's ruling sections that overturned a finding or classed it DEFERRED or NIT, so none is raised again as a BLOCKER without new evidence. Never the other reviewer's report.
+- **Arbiter**: the pull request URL and the exact commit under dispute; both reviewers' reports, only after both are finished; the executor's response, if any; the specific disputed claims, including disputes about a finding's class (`shared/severity.md`).
 
 ## Handling the status a worker returns
 
