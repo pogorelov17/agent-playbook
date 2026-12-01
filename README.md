@@ -75,12 +75,13 @@ Who does what:
 
 How a change gets to you:
 
-1. You and the lead agree on a spec. The executor builds it and opens a draft pull request.
-2. Both reviewers review the same commit. A reviewer requests changes for only two reasons: a significant finding, marked `[SIGNIFICANT]`, or an acceptance check the team can run that has no evidence. A significant finding is something that goes against the spec, breaks something that used to work, or is likely to happen and cause real damage ([`shared/severity.md`](shared/severity.md)). Everything else, such as unlikely coincidences, cosmetic glitches, naming or style, is ignored: it is not reported, not fixed and not sent to you. Checks that only you can do are sent to you while the reviews run.
-3. If the reviewers disagree, or someone disputes a finding or whether it is significant, the arbiter rules before anything is repaired. The arbiter is also brought in when a finding still stands after two repairs. If no significant finding behind a reviewer's "request changes" holds and that review was otherwise complete, the "request changes" counts as an approval and no new review is needed. If that review left a check the team can run without evidence, a fresh reviewer reviews the same commit again.
-4. A significant finding that stands goes back to an executor for repair, and two fresh reviewers review the new commit.
-5. Each significant finding gets at most 3 repair attempts. If it still stands after the third, the lead stops and you decide: accept it and decide on the merge yourself with no further review, allow more attempts, or rethink the plan or the spec.
-6. The pull request is ready when every check the team can run has evidence and both reviewers approve the same commit. You then decide whether to merge.
+1. You and the lead agree on what to build. The executor builds it and opens a draft pull request.
+2. Two reviewers check it independently. They ask for changes only for a significant problem (something that goes against the spec, breaks what used to work, or is likely to cause real damage, see [`shared/severity.md`](shared/severity.md)) or for a check the team can run but could not confirm. Everything else is ignored.
+3. If the reviewers disagree, the arbiter settles the dispute.
+4. A significant problem goes back to the executor for a fix, and the fix is reviewed again. Each problem gets up to 3 fixes; after that, you decide what to do.
+5. When both reviewers approve the same commit, the pull request is ready for you to decide whether to merge.
+
+Checks that only you can do are sent to you while the reviews run.
 
 After you approve the spec, the lead contacts you only when it needs a check that only you can do, when a finding has used up its 3 repairs, when the pull request is ready, when the spec itself must change, or when the work is blocked on something only you can provide or approve.
 
