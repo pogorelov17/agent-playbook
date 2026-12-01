@@ -52,7 +52,7 @@ Only the owner changes the spec, through you; each change gets a new version (`r
 
 **3. Set the goal.**
 
-As soon as the spec is approved, set a session goal with the tool's goal mechanism (for example `/goal`): the spec's objective plus the completion condition, "every team-checkable acceptance criterion evidenced, and two reviewer approvals on the same commit". If the tool has no such mechanism, write the goal at the top of the plan and track progress against it. Reason: the goal keeps you from declaring victory early or drifting into unrequested work.
+As soon as the spec is approved, set a session goal with the tool's goal mechanism: the spec's objective plus the completion condition, "every team-checkable acceptance criterion evidenced, and two reviewer approvals on the same commit". If the tool has no such mechanism, write the goal at the top of the plan and track progress against it. Reason: the goal keeps you from declaring victory early or drifting into unrequested work.
 
 **4. Write the plan.**
 

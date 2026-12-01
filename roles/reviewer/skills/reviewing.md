@@ -30,7 +30,7 @@ Each finding starts with the marker `[SIGNIFICANT]` and names its ground, (a), (
 ```
 [SIGNIFICANT] (a) src/export.py:42 — rows over the limit are silently truncated instead of rejected.
 Consequence: users lose data without an error; violates acceptance criterion 4.
-Evidence: `python -m pytest tests/test_export.py -k limit` → 1 failed: expected 413, got 200
+Evidence: `<test runner> tests/test_export.py` (limit test only) → 1 failed: expected 413, got 200
           (from a modified copy: this test added in a throwaway copy of the tree).
 ```
 

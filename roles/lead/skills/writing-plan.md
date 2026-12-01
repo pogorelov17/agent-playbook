@@ -23,7 +23,7 @@ A step is the smallest unit of work. A step that changes files carries its own t
   - Depends on: step 2
   - Test first: `tests/test_export.py::test_rejects_over_limit` — exporting 10 001 rows returns status 413 with body `{"error": "too_many_rows"}`.
   - Change: `app/export.py`, function `export_csv(rows, limit=10_000)`.
-  - Verify: `python -m pytest tests/test_export.py -q` → `N passed`, including the new test.
+  - Verify: `<test runner> tests/test_export.py` → `N passed`, including the new test.
 ```
 
 Rules for steps:

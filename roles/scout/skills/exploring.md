@@ -5,7 +5,7 @@ Your goal is accurate answers with references, fast. Breadth first to find where
 ## Orient
 
 1. Read the `README` and any design document (`DESIGN.md`, `docs/`).
-2. Get the shape: the top-level layout (`git ls-files | head -200`, or a directory listing two levels deep), the build and dependency files (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Makefile`, CI workflows), the entry points.
+2. Get the shape: the top-level layout (`git ls-files | head -200`, or a directory listing two levels deep), the build and dependency files (package manifests, lock files, build scripts, CI workflows), the entry points.
 3. Note the languages, frameworks and test setup. Many questions are answered here.
 
 ## Find

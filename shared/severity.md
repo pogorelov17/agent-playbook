@@ -63,7 +63,7 @@ Whether a claim is significant can be disputed. The arbiter rules on such a disp
 [SIGNIFICANT] (c) src/submit.py:88 - a timeout after an external service accepted an irreversible request is reported as "nothing was done".
 Preconditions: the service accepts the request, then its reply times out; a network timeout is a plausible failure, so this is likely.
 Consequence: the user is told nothing happened and may repeat the action: a false statement about the state of things, and an irreversible action done twice.
-Evidence: `python -m pytest tests/test_submit.py -k timeout` -> 1 failed: expected "done, unconfirmed", got "nothing was done"
+Evidence: `<test runner> tests/test_submit.py` (timeout test only) -> 1 failed: expected "done, unconfirmed", got "nothing was done"
           (from a modified copy: this test added in a throwaway copy of the tree).
 ```
 
