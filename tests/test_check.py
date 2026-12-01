@@ -1099,6 +1099,11 @@ class RepositoryTest(unittest.TestCase):
             self.assertIn("shared/debugging.md", roles[name]["bundle"], name)
         # A reviewer establishes causes but never instruments or fixes.
         self.assertNotIn("shared/debugging.md", roles["reviewer"]["bundle"])
+        # The severity rubric goes to every role that classes, rules on or acts on findings.
+        self.assertEqual(
+            sorted(name for name, spec in roles.items() if "shared/severity.md" in spec["bundle"]),
+            ["arbiter", "executor", "lead", "reviewer"],
+        )
 
     def test_model_sets(self):
         self.assertEqual(

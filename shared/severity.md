@@ -1,0 +1,77 @@
+# Severity
+
+Every review finding carries exactly one class, written at the start of the finding in a report: `[BLOCKER]`, `[DEFERRED]` or `[NIT]`. The class decides what happens to the finding: only a BLOCKER holds the pull request open. Reason: delivery must converge in a few review rounds; findings with a realistic path to serious harm still stop the merge, while rare edge cases and cosmetic notes go to the owner instead of into another repair round.
+
+Classify every finding against the spec's threat model (its section "Threat model and quality bar"). If the spec has no such section, use the default of the spec template: the local machine and the project's own files are trusted, and injected I/O faults are out of scope.
+
+## [BLOCKER]
+
+A finding is a BLOCKER when it does at least one of these:
+
+- **(a)** it violates a decision or an acceptance criterion of the spec;
+- **(b)** it breaks behaviour that existed before the change;
+- **(c)** it has a realistic scenario that leads to serious harm.
+
+**Realistic** means reachable within the spec's threat model, through normal use or a plausible failure: a network error or timeout, a documented or observed response of an external service, a process restart, a user mistake.
+
+**Serious harm** means any of these:
+
+- loss or misdirection of money or assets;
+- exposure of a secret;
+- an irreversible action done twice, or done without the required approval;
+- a false statement to the user about money, or about whether an irreversible action happened;
+- loss of user data.
+
+A finding claimed under (c) states its preconditions and why they are realistic. A finding claimed under (c) without them is classed DEFERRED.
+
+The spec's requirements hold within its threat model. A failure that appears only under preconditions that are not realistic in the sense above is not a BLOCKER under (a) or (b) either: it is DEFERRED.
+
+## [DEFERRED]
+
+A DEFERRED finding is a real defect whose preconditions are unlikely or outside the spec's threat model. Examples:
+
+- injected I/O faults (`EIO`, partial writes);
+- another local process tampering with the project's files while it runs;
+- values from an external service that are neither documented nor observed;
+- races that need concurrent actions the spec does not support.
+
+A DEFERRED finding stays DEFERRED however serious its consequence would be; its preconditions decide the class.
+
+A DEFERRED finding never blocks. It is not fixed in the current pull request and is not filed anywhere (no issue, no ticket): the lead lists it to the owner in the chat, with its preconditions and its consequence. The owner may promote any DEFERRED finding to BLOCKER; it then counts as a standing BLOCKER finding.
+
+## [NIT]
+
+A NIT is a finding with no effect on behaviour: naming, comments, formatting, duplication, dead code.
+
+A NIT never blocks. It is not fixed in the current pull request and is not filed anywhere: the lead lists the NIT findings to the owner in the chat, one line each, in the report that says the pull request is ready for the owner's decision or that the round budget is reached.
+
+The one exception to "not fixed in the current pull request", for DEFERRED and NIT alike: in a repair round the executor may fix at most 3 DEFERRED or NIT findings, within the limits in `roles/executor/ROLE.md`.
+
+## When you are unsure
+
+When you are unsure between two classes, state what would settle the question and choose the lower class (NIT is lower than DEFERRED, DEFERRED is lower than BLOCKER). The lead decides, or the arbiter when the class is disputed. Reason: an uncertain finding inflated into a BLOCKER costs a whole repair round, while a lower class keeps the finding visible to the owner, who may still promote it.
+
+## Writing a classed finding
+
+```
+[BLOCKER] (c) src/send.py:88 - a timeout after the payment is broadcast is reported as "nothing was sent".
+Preconditions: the node accepts the transaction, then the reply times out; a network timeout is a plausible failure.
+Consequence: the user is told no money moved and may send again: a false statement about money, and an irreversible action done twice.
+Evidence: `python -m pytest tests/test_send.py -k timeout` -> 1 failed: expected "sent, unconfirmed", got "nothing was sent"
+          (from a modified copy: this test added in a throwaway copy of the tree).
+```
+
+A BLOCKER names the ground it rests on: (a), (b) or (c). A DEFERRED finding names its preconditions and why they are unlikely or out of scope.
+
+## Worked examples
+
+Generic cases, each classed under a threat model in which the local machine and the project's own files are trusted and injected I/O faults are out of scope:
+
+- An external service's observed or documented response differs from what the code assumes (a code, a field name, a format), so a function the spec requires fails every time it is used: **BLOCKER** under (a); the precondition is observed, so it is realistic.
+- A step the spec requires, such as an approval or confirmation dialog, cannot be completed in normal use, for example because it closes on a timer while the user is still reading it: **BLOCKER** under (a); normal use reaches it.
+- After an irreversible action happened (money sent, a message posted), a network error or an error reply from a later call makes the tool tell the user that nothing happened: **BLOCKER** under (c); a network or service error is a plausible failure, and the result is a false statement about whether an irreversible action happened.
+- A command that worked before the change now fails: **BLOCKER** under (b).
+- An injected `EIO` or a partial write while writing a local file changes the reported state: **DEFERRED**; injected I/O faults are out of scope.
+- Another local process replaces one of the project's files with a symbolic link while the tool runs: **DEFERRED**; the local machine and the project's own files are trusted.
+- An external service returns a value that is neither documented nor observed, and the code misreads it: **DEFERRED**; the value is not a documented or observed response.
+- A misleading variable name, a stale comment, two copies of the same code: **NIT**; no effect on behaviour.
