@@ -36,5 +36,5 @@ Evidence: `python -m pytest tests/test_export.py -k limit` → 1 failed: expecte
 
 - Be precise and neutral. Say what is wrong and why it matters; propose a fix only when it helps understanding.
 - One problem per finding. If the same problem appears in several places, list the places in one finding.
-- A BLOCKER claimed under (c) adds a `Preconditions:` line saying why they are realistic; a DEFERRED finding adds one saying why they are unlikely or out of scope.
+- A BLOCKER claimed under (c) adds a `Preconditions:` line saying why they are realistic; a DEFERRED finding adds a `Preconditions:` line with its actual preconditions, a `Consequence:` line with its consequence, and says why no BLOCKER ground is established (`shared/severity.md`).
 - If you are not sure, say so and say what would settle it. When the doubt is between two classes, choose the lower class, as `shared/severity.md` says; the lead or the arbiter decides. Do not inflate uncertainty into a BLOCKER or deflate a real problem into a NIT.

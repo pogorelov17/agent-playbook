@@ -28,12 +28,16 @@ Grounds (a), (b) and (c) are evaluated independently. For (a), the finding ident
 
 ## [DEFERRED]
 
-A DEFERRED finding is a real defect whose preconditions are unlikely or outside the spec's threat model. Examples:
+A DEFERRED finding is a real behavioural defect for which no BLOCKER ground is established. This includes defects whose preconditions are unlikely or outside the spec's threat model, for example:
 
 - injected I/O faults (`EIO`, partial writes);
 - another local process tampering with the project's files while it runs;
 - values from an external service that are neither documented nor observed;
 - races that need concurrent actions the spec does not support.
+
+It also includes defects with realistic preconditions and a limited consequence: no decision or acceptance criterion of the spec is violated, no behaviour that existed before the change is broken, and the consequence is not serious harm.
+
+A DEFERRED finding states its actual preconditions, its consequence, and why no BLOCKER ground is established.
 
 When a finding's preconditions are not realistic, it is not a BLOCKER under (c), however serious its consequence would be; it is a BLOCKER only if it establishes (a) or (b) as above.
 
@@ -61,7 +65,7 @@ Evidence: `python -m pytest tests/test_send.py -k timeout` -> 1 failed: expected
           (from a modified copy: this test added in a throwaway copy of the tree).
 ```
 
-A BLOCKER names the ground it rests on: (a), (b) or (c). A DEFERRED finding names its preconditions and why they are unlikely or out of scope.
+A BLOCKER names the ground it rests on: (a), (b) or (c). A DEFERRED finding states its actual preconditions, its consequence, and why no BLOCKER ground is established: which of (a), (b) and (c) it was checked against and why each fails.
 
 ## Worked examples
 
@@ -75,4 +79,5 @@ Generic cases, each classed under a threat model in which the local machine and 
 - A test on the base commit shows that a local file survives an injected `EIO`, and the same test on the head commit shows that it is now lost: **BLOCKER** under (b); the test shows the prior behaviour and how the change breaks it under the same conditions, so the out-of-scope trigger does not matter.
 - Another local process replaces one of the project's files with a symbolic link while the tool runs: **DEFERRED**; the local machine and the project's own files are trusted.
 - An external service returns a value that is neither documented nor observed, and the code misreads it: **DEFERRED**; the value is not a documented or observed response.
+- A new view briefly shows a duplicate row on a normal refresh; no decision or acceptance criterion governs that display, nothing that existed before is lost, and no serious harm follows: **DEFERRED**; the preconditions are realistic, but none of (a), (b) and (c) is established, so the consequence is limited.
 - A misleading variable name, a stale comment, two copies of the same code: **NIT**; no effect on behaviour.
