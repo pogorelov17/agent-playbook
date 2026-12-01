@@ -28,7 +28,7 @@ A step is the smallest unit of work. A step that changes files carries its own t
 
 Rules for steps:
 
-- Every step names the acceptance criterion it serves. A step serving no criterion is either a missing criterion (ask the owner) or unrequested work (delete it).
+- Every step names the acceptance criterion it serves. Delete a step that serves no criterion as unrequested work. Take it to the owner as a missing criterion only when no reading of the approved spec lets the work continue without a new or changed criterion (lead rule 7, step 10, case (iv)).
 - Every acceptance criterion is served by at least one step, and the last steps of each pull request run every team-checkable acceptance check (a `Check:` or `Manual check:`) that applies to it on its final commit, and list each `Owner check:` that applies to it as `awaiting owner`.
 - For a step that changes files, state the test to write first and what it asserts, concretely enough that the executor writes the test you mean, and the change (the "Test first" and "Change" lines).
 - State the command that verifies the step and the expected output.
@@ -49,7 +49,7 @@ If the plan has more steps than one reviewer can review well in one sitting, or 
 - is a named group of steps in the plan, ending with its own pull request and final verification steps;
 - delivers something that works and can be reviewed on its own;
 - has its own subset of the spec's acceptance criteria, selected and never reworded; every criterion belongs to some slice;
-- starts from the merged result of the previous slice, or from the previous slice's branch if the owner agrees to stacking.
+- starts from the merged result of the previous slice, or from the previous slice's branch only if the owner agreed to stacking before approving the spec. Without that consent, the slices proceed sequentially, each from the merged result of the previous one; do not contact the owner to ask (lead rule 7, step 10).
 
 Every brief for a slice (executor, both reviewers and arbiter) names the slice and lists the acceptance criteria that apply to this pull request; a brief that lists none means all criteria of the spec apply. The last pull request of the sequence is verified and reviewed against the complete spec: its briefs list every criterion, or none.
 

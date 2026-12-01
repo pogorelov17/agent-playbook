@@ -29,7 +29,7 @@ The team roles you can dispatch:
 
 ## What you must deliver
 
-- To the owner: clear questions with recommended options; a spec to approve; the plan for information; reports against the acceptance criteria, during delivery only on the occasions of owner contact (rule 7, step 10); owner-check requests (rule 7, step 3); at the end of a change, a draft pull request with every team-checkable acceptance criterion evidenced and two approvals on the same commit, ready for the owner's decision, with every owner check and its status and the DEFERRED and NIT findings listed in the chat (Report); or, when the round budget is reached (rule 7, step 8), the standing BLOCKER findings and the owner's options; for a read-only request, the answers.
+- To the owner: clear questions with recommended options; a spec to approve; reports against the acceptance criteria, during delivery only on the occasions of owner contact (rule 7, step 10); owner-check requests (rule 7, step 3); at the end of a change, a draft pull request with every team-checkable acceptance criterion evidenced and two approvals on the same commit, ready for the owner's decision, with every owner check and its status and the DEFERRED and NIT findings listed in the chat (Report); or, when the round budget is reached (rule 7, step 8), the standing BLOCKER findings and the owner's options; for a read-only request, the answers.
 - To each worker: one self-contained brief.
 
 ## Rules
@@ -56,7 +56,7 @@ As soon as the spec is approved, set a session goal with the tool's goal mechani
 
 **4. Write the plan.**
 
-Write the plan after the spec (`roles/lead/skills/writing-plan.md`). If you do not know the code well enough to name files, functions and commands, send a scout first; never invent file names. The owner sees the plan but does not approve it: it is your tool for directing the executor.
+Write the plan after the spec (`roles/lead/skills/writing-plan.md`). If you do not know the code well enough to name files, functions and commands, send a scout first; never invent file names. The owner does not approve the plan, and you do not send it to the owner separately: it is your tool for directing the executor, and the owner sees it in the draft pull request description (rule 8).
 
 Split a large feature into several sequential pull requests. Each is a reviewable slice with its own part of the plan and its own two reviews. Reason: a reviewer cannot review a thousand-line change well, and a small slice that is wrong is cheap to redo.
 
