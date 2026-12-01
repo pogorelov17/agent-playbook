@@ -21,6 +21,8 @@ flowchart TD
     r2["Reviewer 2"]
     approve{"Both approve?"}
     merge(["Owner · Merge decision"])
+    triage{"Lead · Triage verdicts"}
+    recheck["Fresh reviews · Same head"]
     arbiter["Arbiter · Resolve findings"]
 
     request --> lead
@@ -31,8 +33,14 @@ flowchart TD
     r1 --> approve
     r2 --> approve
     approve -->|Yes| merge
-    approve -->|No| arbiter
-    arbiter -->|Fix required| exec
+    approve -->|No| triage
+    triage -->|Only evidence missing| recheck
+    triage -->|Disputed or conflicting| arbiter
+    triage -->|BLOCKER stands| exec
+    arbiter -->|BLOCKER upheld| exec
+    arbiter -->|No BLOCKER holds| recheck
+    recheck --> r1
+    recheck --> r2
 
     classDef owner fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
     classDef work fill:#f0fdfa,stroke:#0d9488,color:#134e4a
@@ -41,8 +49,8 @@ flowchart TD
 
     class request,lead,merge owner
     class exec,pr work
-    class r1,r2 review
-    class approve,arbiter decision
+    class r1,r2,recheck review
+    class approve,triage,arbiter decision
 ```
 
 Agent Playbook is a ready-made team of coding agents: a lead who plans the work with you, an executor who builds it test-first, and two reviewers who independently review the submitted commit. Each role is the exact text its agent reads, plus its skills and models. It is plain Markdown and JSON, so any launcher can use it.
