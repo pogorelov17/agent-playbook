@@ -65,7 +65,7 @@ Each role lives in `roles/<role>/`: its `ROLE.md` and, where it has them, its ow
 | 🧐 | `reviewer` | Independently reviews one exact commit against the spec; returns `APPROVE` or `REQUEST_CHANGES`. | 2 |
 | 🔎 | `scout` | Read-only code discovery; answers specific questions with paths and line numbers. | 1 |
 | 📚 | `researcher` | Answers questions that need outside sources, with links, dates and confidence. | 1 |
-| ⚖️ | `arbiter` | Settles disputed review claims by reproduction; cannot waive an approval. | 1 |
+| ⚖️ | `arbiter` | Settles disputed review claims by reproduction and recommends rulings on questions about the spec's meaning; cannot waive an approval. | 1 |
 
 ## 🔄 Delivery workflow
 
