@@ -1,6 +1,6 @@
 # Severity
 
-Every review finding carries exactly one class, written at the start of the finding in a report: `[BLOCKER]`, `[DEFERRED]` or `[NIT]`. The class decides what happens to the finding: only a BLOCKER holds the pull request open. Reason: delivery must converge in a few review rounds; findings with a realistic path to serious harm still stop the merge, while rare edge cases and cosmetic notes go to the owner instead of into another repair round.
+Every review finding carries exactly one class, written at the start of the finding in a report: `[BLOCKER]`, `[DEFERRED]` or `[NIT]`. The class decides what happens to the finding: only a BLOCKER holds the pull request open. Reason: delivery must converge in a few review rounds; spec violations, regressions and findings with a realistic path to serious harm still stop the merge, while other defects and cosmetic notes go to the owner instead of into another repair round.
 
 Classify every finding against the spec's threat model (its section "Threat model and quality bar"). If the spec has no such section, use the default of the spec template: the local machine and the project's own files are trusted, and injected I/O faults are out of scope.
 
@@ -24,7 +24,7 @@ A finding is a BLOCKER when it does at least one of these:
 
 A finding claimed under (c) states its preconditions and why they are realistic. A finding claimed under (c) without them is classed DEFERRED.
 
-The spec's requirements hold within its threat model. A failure that appears only under preconditions that are not realistic in the sense above is not a BLOCKER under (a) or (b) either: it is DEFERRED.
+Grounds (a), (b) and (c) are evaluated independently. For (a), the finding identifies the applicable decision or acceptance criterion and shows how the change violates it. For (b), it shows the behaviour before the change and how the change breaks it under the same conditions. Either ground is sufficient, including when its triggering condition is rare. The realistic-preconditions and serious-harm requirements apply to (c) only. An out-of-scope fault alone establishes neither a spec violation nor a regression.
 
 ## [DEFERRED]
 
@@ -35,7 +35,7 @@ A DEFERRED finding is a real defect whose preconditions are unlikely or outside 
 - values from an external service that are neither documented nor observed;
 - races that need concurrent actions the spec does not support.
 
-A DEFERRED finding stays DEFERRED however serious its consequence would be; its preconditions decide the class.
+When a finding's preconditions are not realistic, it is not a BLOCKER under (c), however serious its consequence would be; it is a BLOCKER only if it establishes (a) or (b) as above.
 
 A DEFERRED finding never blocks. It is not fixed in the current pull request and is not filed anywhere (no issue, no ticket): the lead lists it to the owner in the chat, with its preconditions and its consequence. The owner may promote any DEFERRED finding to BLOCKER; it then counts as a standing BLOCKER finding.
 
@@ -67,11 +67,12 @@ A BLOCKER names the ground it rests on: (a), (b) or (c). A DEFERRED finding name
 
 Generic cases, each classed under a threat model in which the local machine and the project's own files are trusted and injected I/O faults are out of scope:
 
-- An external service's observed or documented response differs from what the code assumes (a code, a field name, a format), so a function the spec requires fails every time it is used: **BLOCKER** under (a); the precondition is observed, so it is realistic.
+- An external service's observed or documented response differs from what the code assumes (a code, a field name, a format), so a function the spec requires fails every time it is used: **BLOCKER** under (a); the required function does not work.
 - A step the spec requires, such as an approval or confirmation dialog, cannot be completed in normal use, for example because it closes on a timer while the user is still reading it: **BLOCKER** under (a); normal use reaches it.
 - After an irreversible action happened (money sent, a message posted), a network error or an error reply from a later call makes the tool tell the user that nothing happened: **BLOCKER** under (c); a network or service error is a plausible failure, and the result is a false statement about whether an irreversible action happened.
 - A command that worked before the change now fails: **BLOCKER** under (b).
-- An injected `EIO` or a partial write while writing a local file changes the reported state: **DEFERRED**; injected I/O faults are out of scope.
+- An injected `EIO` or a partial write while writing a local file changes the reported state: **DEFERRED**; injected I/O faults are out of scope, so (c) is not established, and the out-of-scope fault alone establishes neither (a) nor (b).
+- A test on the base commit shows that a local file survives an injected `EIO`, and the same test on the head commit shows that it is now lost: **BLOCKER** under (b); the test shows the prior behaviour and how the change breaks it under the same conditions, so the out-of-scope trigger does not matter.
 - Another local process replaces one of the project's files with a symbolic link while the tool runs: **DEFERRED**; the local machine and the project's own files are trusted.
 - An external service returns a value that is neither documented nor observed, and the code misreads it: **DEFERRED**; the value is not a documented or observed response.
 - A misleading variable name, a stale comment, two copies of the same code: **NIT**; no effect on behaviour.
