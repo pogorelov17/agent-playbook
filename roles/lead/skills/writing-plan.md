@@ -29,7 +29,7 @@ A step is the smallest unit of work. A step that changes files carries its own t
 Rules for steps:
 
 - Every step names the acceptance criterion it serves. A step serving no criterion is either a missing criterion (ask the owner) or unrequested work (delete it).
-- Every acceptance criterion is served by at least one step, and the last steps of each pull request run every acceptance check that applies to it on its final commit.
+- Every acceptance criterion is served by at least one step, and the last steps of each pull request run every team-checkable acceptance check (a `Check:` or `Manual check:`) that applies to it on its final commit, and list each `Owner check:` that applies to it as `awaiting owner`.
 - For a step that changes files, state the test to write first and what it asserts, concretely enough that the executor writes the test you mean, and the change (the "Test first" and "Change" lines).
 - State the command that verifies the step and the expected output.
 - State dependencies, so the executor knows what may be reordered.

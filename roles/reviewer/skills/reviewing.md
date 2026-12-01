@@ -12,7 +12,7 @@ A review answers one question: does this exact commit do what the spec requires,
 
 Go through the whole diff. For each area, ask the questions; anything you cannot answer "yes" to with evidence is a candidate finding.
 
-- **Requirements.** Is every acceptance criterion met, with the check passing when you run it? Is every decision in the spec implemented exactly (names, formats, values)? Is anything in the non-goals implemented anyway?
+- **Requirements.** Is every team-checkable acceptance criterion met (a `Check:` or `Manual check:`), with the check passing when you run it? An `Owner check:` is not yours to run: report it `awaiting owner` (role rule 3). Is every decision in the spec implemented exactly (names, formats, values)? Is anything in the non-goals implemented anyway?
 - **Architecture.** Does the change fit the existing structure, or does it duplicate, bypass or contradict it? Are the responsibilities in the right place? Are the project's living documents updated if the design changed?
 - **Correctness.** Trace the main paths by reading the code. Are conditions, loops and boundaries right? Are errors handled and surfaced, not swallowed? Are resources released? Is concurrency safe where it matters?
 - **Edge cases.** Empty, missing, maximum, malformed and duplicate inputs; unexpected types; first run and repeated run; partial failure halfway through.
