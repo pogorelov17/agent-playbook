@@ -22,7 +22,7 @@ flowchart TD
     approve{"Both approve?"}
     merge(["Owner · Merge decision"])
     triage{"Lead · Triage verdicts"}
-    recheck["Fresh reviews · Same head"]
+    recheck["Fresh review for each missing approval · Same head"]
     arbiter["Arbiter · Resolve findings"]
 
     request --> lead
@@ -39,8 +39,7 @@ flowchart TD
     triage -->|BLOCKER stands| exec
     arbiter -->|BLOCKER upheld| exec
     arbiter -->|No BLOCKER holds| recheck
-    recheck --> r1
-    recheck --> r2
+    recheck --> approve
 
     classDef owner fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
     classDef work fill:#f0fdfa,stroke:#0d9488,color:#134e4a
