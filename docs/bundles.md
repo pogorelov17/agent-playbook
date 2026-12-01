@@ -33,4 +33,4 @@ python3 scripts/check.py --print executor > executor.md   # word count on stderr
 
 Each file in the output is preceded by an HTML comment naming it, e.g. `<!-- file: roles/executor/ROLE.md -->`.
 
-**For launchers and other consumers.** Read the bundle paths from `team.json` rather than hard-coding them. Since version 2.0.0 the role folders live in `roles/<role>/`; in 1.x they were top-level folders, so every bundle path `<role>/...` became `roles/<role>/...`. The cross-references inside the role texts and the `--print` file markers use the new paths; `shared/`, `models/`, the `team.json` format (schema 1), the bundle order and the `--print` interface are unchanged.
+**For launchers and other consumers.** Read the bundle paths from `team.json` rather than hard-coding them. Role files live in `roles/<role>/`, so every role bundle path has the form `roles/<role>/...`; the cross-references inside the role texts and the `--print` file markers use the same paths. Shared files live in `shared/`, model sets in `models/`, and `team.json` uses format schema 1.
