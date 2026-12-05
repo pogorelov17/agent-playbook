@@ -27,7 +27,7 @@ The spec says what will be true when the work is done, and how anyone can check 
 - Outside normal use: <the conditions it does not have to handle>.
 (If the owner gives no answer: normal use is the documented commands and workflows, run one at a time by one user on the trusted machine; manual edits of the tool's own state files, killing the tool mid-operation, concurrent invocations of the tool and injected I/O faults are outside.)
 
-**Live environment:** <where the real system runs and how a worker reaches it>, or "none".
+**Live environment:** <where the real system runs and how a worker reaches it; for a change that uses only the repository and its tests, the repository checkout itself>.
 
 **Acceptance criteria.**
 1. <Observable outcome.>
@@ -52,7 +52,7 @@ The spec says what will be true when the work is done, and how anyone can check 
 
 **Normal use.** Mandatory. List what is normal use and what is explicitly outside it, from the owner's answer to the normal-use question (`roles/lead/skills/clarifying.md`). If the owner gives no answer, write the default of the template. Reason: grounds of a significant finding apply only within normal use, so this section decides what blocks the merge (`shared/severity.md`); a defect that needs a condition outside it is a known limitation, listed in the pull request and decided by the owner at merge.
 
-**Live environment.** Where the real system the change talks to runs (a staging server, a device, a service account, the repository checkout itself) and how a worker reaches it (URL, access, the command that starts it). Write "none" when the change talks to no real system beyond the repository and its tests. Reason: the defects that break ordinary use are found by running the change where it really runs, and the plan's first step checks that the environment can be reached.
+**Live environment.** Where the real system the change talks to runs (a staging server, a device, a service account, the repository checkout itself) and how a worker reaches it (URL, access, the command that starts it). Every spec names one. When the change uses only the repository and its tests, the live environment is the repository checkout itself: name it, how a worker gets it, and what the live check runs or reads there (for example the printed output a real consumer reads). Reason: the defects that break ordinary use are found by running the change where it really runs, and the plan's first step checks that the environment can be reached.
 
 **Acceptance criteria.**
 

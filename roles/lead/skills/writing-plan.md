@@ -28,7 +28,7 @@ A step is the smallest unit of work. A step that changes files carries its own t
 
 Rules for steps:
 
-- When the spec names a `Live environment:` other than "none", step 1 is a live smoke check of that environment: the worker reaches it, confirms what runs there and its version, and runs the smallest command that shows it works. The step says: "If the environment cannot be reached, report `BLOCKED` before writing code." Reason: a change that cannot be proven where it runs is finished blind, and the gap is found only after review.
+- Step 1 is always a live smoke check of the spec's `Live environment:`: the worker reaches it, confirms what runs there and its version, and runs the smallest command that shows it works. The step says: "If the environment cannot be reached, report `BLOCKED` before writing code." Reason: a change that cannot be proven where it runs is finished blind, and the gap is found only after review.
 - Every step names the acceptance criterion it serves. Delete a step that serves no criterion as unrequested work. Take it to the owner as a missing criterion only when no reading of the approved spec lets the work continue without a new or changed criterion (lead rule 7, step 10, case (iv)).
 - Every acceptance criterion is served by at least one step, and the last steps of each pull request run every team-checkable acceptance check (a `Check:`, `Manual check:` or `Live check:`) that applies to it on its final commit, and list each `Owner check:` that applies to it as `awaiting owner`.
 - For a step that changes files, state the test to write first and what it asserts, concretely enough that the executor writes the test you mean, and the change (the "Test first" and "Change" lines).
