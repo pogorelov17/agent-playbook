@@ -5,6 +5,7 @@ Each kind of claim has the evidence form that proves it. A false "it passes" cos
 ## Evidence by kind of claim
 
 - **Code behaviour** ("done", "fixed", "passing", "works", "no issues", or anything implying them) needs **a command run**: in this session, on the commit you report, with the whole relevant output read and saying what you claim. Give the exact command and the directory it ran from; the commit (`git rev-parse HEAD`) and whether the working tree was clean (`git status --short`); the observed output, quoted verbatim: the summary line (`Ran 36 tests ... OK`), the exit code, and any warning or error lines. Trim noise, never trim failures.
+- **A live check** (a `Live check:` criterion, or a live smoke check of the environment) needs **live evidence**: the live environment and its version (what runs there, for example a server build, an app version, a service's API version, or the commit of a checkout); the commit of the change under test; the steps performed, exactly; and what was observed, quoted or described as seen. A run against a fake, a mock or a test double of that environment is not live evidence.
 - Other claims rest on **a manual observation** (what you did, step by step, and what you saw) or **an external source** (the link, its publication or last-updated date, and the passage you rely on, quoted).
 
 A claim is complete when its form has all its fields; otherwise the claim is not made, and you say what you did observe instead. A role with no repository, such as a researcher answering from sources, can report `DONE`.

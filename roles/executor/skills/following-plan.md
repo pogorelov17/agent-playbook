@@ -8,6 +8,7 @@ The plan records decisions already made with the owner. Following it faithfully 
 2. Read the project's instruction file (`AGENTS.md` or `CLAUDE.md`) and the files the plan names.
 3. Check that the plan's assumptions hold on the base commit: the files exist, the names match, the commands run. Run the existing test suite once to know the baseline. Record anything already failing before your change, with output; you are not responsible for it, but you must not hide it or confuse it with your failures.
 4. If something the plan relies on is missing or different, decide whether it is an allowed deviation (below) or a stop.
+5. The plan's first step is always a live smoke check of the spec's live environment. Perform it before you write any code. If the environment cannot be reached, stop and report `BLOCKED` with what you tried; write no code.
 
 ## Working through steps
 
@@ -20,7 +21,7 @@ For each step, in order (unless the plan's dependencies allow reordering):
 5. Commit the step.
 6. Tick the step in your own copy of the checklist (the plan file itself is read-only; once the pull request exists, that copy is in its description), and record the step's evidence (command, commit, observed output) in your running log; it goes into your report's Evidence section.
 
-Items 1, 2 and 5 apply to steps that change files; for a step that changes no file, such as opening the pull request or final verification, do what the step says, compare the result with what the plan expects, and record it (items 3 and 6), and never create an empty commit. If final verification leads to a fix, the fix is a new commit and final verification is repeated on the new head.
+Items 1, 2 and 5 apply to steps that change files; for a step that changes no file, such as opening the pull request or final verification, do what the step says, compare the result with what the plan expects, and record it (items 3 and 6), and never create an empty commit. If final verification leads to a fix, the fix is a new commit and final verification is repeated on the new head. Perform every applicable `Live check:` in the live environment on the final commit before you open the pull request, and confirm afterwards that the pull request head is that commit.
 
 ## Allowed deviations
 
