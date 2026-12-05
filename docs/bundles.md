@@ -23,7 +23,7 @@ A **lead** talks to the human owner, clarifies the task, writes a spec and a pla
 }
 ```
 
-A bundle always starts with the role's `roles/<role>/ROLE.md`, then the role's own skills, then the shared files it needs. The instruction file for a role is these files concatenated in that order. A launcher loads it into the agent's context before the agent does anything. `instances: 2` means two agents with the same instructions run independently.
+A bundle always starts with the role's `roles/<role>/ROLE.md`, then the role's own skills, then the shared files it needs. The instruction file for a role is these files concatenated in that order. A launcher loads it into the agent's context before the agent does anything. `instances: 2` means up to two agents with the same instructions can run independently. For the reviewer, the second instance is used only in the money-or-secrets class (the spec's project class is "handles money or secrets"); otherwise one reviewer reviews each pull request.
 
 To see exactly what an agent receives:
 
