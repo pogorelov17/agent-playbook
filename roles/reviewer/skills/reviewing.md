@@ -36,7 +36,7 @@ When the brief gives the previously reviewed commit and its findings (role rule 
 
 ## A same-head recheck
 
-When the brief gives the earlier review report on the same commit and the checks to run (role rule 10): confirm `git rev-parse HEAD` is that commit, run only the checks named, and do not re-read the change. Report each check with its evidence, and the verdict for the commit: `REQUEST_CHANGES` if a significant finding of the earlier report still stands or a check fails, otherwise `APPROVE`.
+When the brief gives the earlier review report on the same commit and the checks to run (role rule 10): confirm `git rev-parse HEAD` is that commit, run only the checks named, and do not re-read the change. Report each check with its evidence. If any applicable team-checkable check is still `not run`, the report is `NEEDS_CONTEXT` again, with no verdict, naming each check not run and what is needed to run it, and listing the significant findings of the earlier report that still stand (role rules 3 and 5). Otherwise give the verdict for the commit: `REQUEST_CHANGES` if a significant finding of the earlier report still stands or a check fails, otherwise `APPROVE`.
 
 ## Writing findings
 
