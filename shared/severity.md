@@ -1,6 +1,6 @@
 # Severity
 
-A review finding is a significant finding, written `[SIGNIFICANT]` at the start of the finding in a report. There is no other class. A defect that needs a condition outside normal use is a known limitation, not a finding: it is listed, and it never blocks the merge (section "Known limitations"). Any other observation that establishes no ground of a significant finding is not a finding: it is ignored. Reason: delivery must converge in a few review rounds; spec violations, regressions and findings that are likely to happen and cause real damage in normal use still stop the merge, and nothing else holds the pull request open.
+A review finding is a significant finding, written `[SIGNIFICANT]` at the start of the finding in a report. There is no other class. A defect that needs a condition outside normal use is a known limitation, not a finding: it is listed, and it never blocks the merge (section "Known limitations"). Any other observation that establishes no ground of a significant finding is not a finding: it is ignored. Reason: delivery must converge in a few review rounds; spec violations, regressions and findings that are likely to happen and cause real damage in normal use still stop the merge until they are repaired or the owner decides otherwise after 2 repair rounds (`roles/lead/ROLE.md`, rule 7, step 8), and nothing else holds the pull request open.
 
 ## Threat model
 
